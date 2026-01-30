@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>SteevzFlix Ultimate</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #020617;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent-soft: #fca5a5;
+      --card-radius: 14px;
+      --transition-med: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: #020617;
+      overflow-x: hidden;
+    }
+
+    body.light {
+      --bg: #f3f4f6;
+      --bg-soft: #ffffff;
+      --text: #020617;
+      --muted: #6b7280;
+      --accent-soft: #ef4444;
+      background: #e5e7eb;
+    }
+
+    /* Fond animé Vecna / Upside Down */
+    .vecna-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at center, #0a0f1c 0%, #020617 80%);
+      overflow: hidden;
+    }
+
+    .vecna-bg::before,
+    .vecna-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,0,0,0.25) 0%, transparent 60%),
+        radial-gradient(circle, rgba(255,0,0,0.15) 0%, transparent 70%),
+        radial-gradient(circle, rgba(255,0,0,0.10) 0%, transparent 80%);
+      background-size: 400px 400px, 600px 600px, 900px 900px;
+      background-position:
+        0 0,
+        200px 300px,
+        -150px -200px;
+      animation: vecnaFloat 18s infinite linear;
+      opacity: 0.45;
+      filter: blur(4px);
+    }
+
+    .vecna-bg::after {
+      animation-duration: 28s;
+      opacity: 0.25;
+      filter: blur(8px);
+    }
+
+    @keyframes vecnaFloat {
+      0% {
+        transform: translate3d(0,0,0) scale(1);
+      }
+      50% {
+        transform: translate3d(-80px, -120px, 0) scale(1.1);
+      }
+      100% {
+        transform: translate3d(0,0,0) scale(1);
+      }
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9) 0, rgba(2,6,23,0.96) 60%);
+      z-index: -1;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.96) 0, rgba(2,6,23,0.96) 55%);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+      margin-top: 18px;
+      margin-bottom: 18px;
+    }
+
+    body.light .app {
+      background: linear-gradient(to bottom, #ffffff, #e5e7eb);
+      box-shadow: 0 20px 60px rgba(15,23,42,0.25);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      color: #f97373;
+    }
+
+    body.light .logo {
+      color: #ef4444;
+    }
+
+    .profiles {
+      display: flex;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .profile-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      cursor: pointer;
+      color: var(--muted);
+      background: rgba(15,23,42,0.7);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    body.light .profile-pill {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+
+    .profile-pill.active {
+      background: #f97373;
+      color: #111827;
+      border-color: #f97373;
+      transform: translateY(-1px);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      font-size: 0.8rem;
+      min-width: 180px;
+      outline: none;
+    }
+
+    body.light .search-input {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: #111827;
+    }
+
+    .theme-toggle {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.light .theme-toggle {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: #111827;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      background: radial-gradient(circle at top, #111827 0, #020617 70%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    body.light .hero {
+      background: linear-gradient(to right, #111827, #020617);
+      border-color: rgba(15,23,42,0.5);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.45);
+      transform: scale(1.03);
+    }
+
+    .hero-overlay {
+      position: relative;
+      padding: 22px 22px 18px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-end;
+      background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.4),
+        transparent
+      );
+    }
+
+    .hero-poster {
+      width: 150px;
+      min-width: 150px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .hero-poster img {
+      width: 100%;
+      display: block;
+    }
+
+    .hero-content {
+      flex: 1;
+    }
+
+    .hero-tagline {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-match {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .hero-desc {
+      font-size: 0.9rem;
+      max-width: 650px;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+    }
+
+    body.light .hero-desc {
+      color: #e5e7eb;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.18s ease,
+        background 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-primary {
+      background: #f97373;
+      color: #111827;
+      box-shadow: 0 12px 30px rgba(248, 113, 113, 0.6);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(248, 113, 113, 0.8);
+      background: #fb7171;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+    }
+
+    .btn-episodes {
+      position: relative;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #ff3b3b, #ff6b6b);
+      border: none;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-episodes::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+
+    .btn-episodes:hover::before {
+      transform: translateX(0);
+    }
+
+    .btn-episodes:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 80, 80, 0.5);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      margin-top: 4px;
+    }
+
+    .row {
+      margin-bottom: 18px;
+    }
+
+    .row-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-behavior: smooth;
+    }
+
+    .row-track::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .row-track::-webkit-scrollbar-thumb {
+      background: rgba(148,163,184,0.6);
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+    }
+
+    .card {
+      position: relative;
+      background: radial-gradient(circle at top, #111827 0, #020617 60%);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      transition: transform var(--transition-med),
+        box-shadow var(--transition-med), border-color var(--transition-med),
+        background var(--transition-med);
+      min-width: 180px;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+      border-color: rgba(248, 113, 113, 0.8);
+      background: radial-gradient(circle at top, #1f2937 0, #020617 70%);
+    }
+
+    .card-thumb {
+      position: relative;
+      padding-top: 140%;
+      overflow: hidden;
+    }
+
+    .card-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-med), filter var(--transition-med);
+      filter: saturate(1.05);
+    }
+
+    .card:hover .card-thumb img {
+      transform: scale(1.06);
+      filter: saturate(1.2);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.95),
+        transparent 55%
+      );
+      opacity: 0.9;
+    }
+
+    .card-play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--transition-med),
+        transform var(--transition-med);
+      transform: translateY(6px);
+    }
+
+    .card:hover .card-play {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .play-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(248, 113, 113, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-soft);
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px rgba(248, 113, 113, 0.7);
+    }
+
+    .card-body {
+      padding: 8px 9px 9px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+    }
+
+    .badge.accent {
+      border-color: rgba(248, 113, 113, 0.9);
+      color: var(--accent-soft);
+      background: rgba(127, 29, 29, 0.4);
+    }
+
+    .player-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .player-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .player-shell {
+      width: 100%;
+      max-width: 1400px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      backdrop-filter: blur(24px);
+    }
+
+    .player-backdrop.active .player-shell {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      background: linear-gradient(
+        to right,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.7)
+      );
+    }
+
+    .player-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .player-close {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .player-close:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f97373;
+    }
+
+    .player-body {
+      background: radial-gradient(circle at top, #020617 0, #020617 70%);
+      padding: 10px 16px 14px;
+    }
+
+    .player-body video {
+      width: 100%;
+      max-height: 70vh;
+      border-radius: 16px;
+      background: black;
+      outline: none;
+    }
+
+    .player-footer {
+      padding: 8px 16px 10px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .episodes-panel {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: 340px;
+      height: 100vh;
+      background: #020617;
+      border-left: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: -18px 0 40px rgba(0, 0, 0, 0.9);
+      padding: 18px 16px;
+      z-index: 60;
+      transition: right 0.35s ease;
+    }
+
+    .episodes-panel.active {
+      right: 0;
+    }
+
+    .episodes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .episodes-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .episodes-header button {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .episodes-header button:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f97373;
+    }
+
+    .season-select {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+    }
+
+    #episodes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+    }
+
+    .episode-item {
+      padding: 8px 10px;
+      background: #0b1120;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      font-size: 0.85rem;
+    }
+
+    .episode-item:hover {
+      background: #111827;
+      transform: translateY(-1px);
+    }
+
+    .episode-title {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .episode-meta {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .hover-player {
+      position: absolute;
+      z-index: 40;
+      width: 320px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      backdrop-filter: blur(18px);
+    }
+
+    .hover-player.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .hover-player video {
+      width: 100%;
+      display: block;
+      background: black;
+    }
+
+    .hover-player-info {
+      padding: 6px 8px 8px;
+      font-size: 0.75rem;
+    }
+
+    .hover-player-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .hover-player-meta {
+      color: #9ca3af;
+      font-size: 0.7rem;
+    }
+
+    .details-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.9);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 16px;
+    }
+
+    .details-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .details-modal {
+      max-width: 900px;
+      width: 100%;
+      background: #020617;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.6);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.95);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .details-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .details-body {
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .details-poster {
+      width: 180px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .details-poster img {
+      width: 100%;
+      display: block;
+    }
+
+    .details-info {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.85rem;
+    }
+
+    .details-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .details-meta {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .details-desc {
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .details-tags {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .details-close {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .details-close:hover {
+      background: rgba(15,23,42,0.9);
+      color: #f97373;
+    }
+
+    .details-actions {
+      padding: 0 14px 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-small-primary {
+      background: #f97373;
+      color: #111827;
+    }
+
+    .btn-small-ghost {
+      background: transparent;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 768px) {
+      .hero-overlay {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-poster {
+        width: 120px;
+        min-width: 120px;
+      }
+      .player-shell {
+        max-width: 100%;
+      }
+      .details-body {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fond animé Vecna -->
+  <div class="vecna-bg"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="app">
+    <header>
+      <div class="header-left">
+        <div class="logo">STEEVZFLIX</div>
+        <div class="profiles">
+          <div class="profile-pill active" data-profile="Steven">Steven</div>
+          <div class="profile-pill" data-profile="Soeur">Sœur</div>
+          <div class="profile-pill" data-profile="Invité">Invité</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <input
+          type="text"
+          id="search"
+          class="search-input"
+          placeholder="Rechercher un film ou une série..."
+        />
+        <button id="theme-toggle" class="theme-toggle">
+          🌙 / ☀️
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-bg" id="hero-bg"></div>
+      <div class="hero-overlay">
+        <div class="hero-poster">
+          <img id="hero-poster" src="" alt="Poster" />
+        </div>
+        <div class="hero-content">
+          <div class="hero-tagline" id="hero-tagline">Recommandé pour toi</div>
+          <div class="hero-title" id="hero-title">Titre</div>
+          <div class="hero-meta">
+            <span class="hero-match" id="hero-match">98% de compatibilité</span>
+            <span id="hero-year">2025</span>
+            <span id="hero-duration">1h 42min</span>
+            <span id="hero-quality">HD</span>
+            <span id="hero-lang">VF</span>
+          </div>
+          <div class="hero-desc" id="hero-desc">
+            Description du contenu sélectionné.
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="hero-play">
+              ▶ Lire maintenant
+            </button>
+            <button class="btn btn-ghost" id="hero-details">
+              ℹ Plus de détails
+            </button>
+            <button class="btn-episodes" id="episodes-btn">
+              📺 Épisodes
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="section-title">Recommandé pour toi</div>
+      <div class="row-track" id="row-reco"></div>
+    </section>
+
+    <section>
+      <div class="section-title">Tout le catalogue</div>
+      <div class="grid" id="catalog-grid"></div>
+    </section>
+  </div>
+
+  <div class="player-backdrop" id="player-backdrop">
+    <div class="player-shell">
+      <div class="player-header">
+        <h2 id="player-title">Lecture</h2>
+        <button class="player-close" id="player-close">✕</button>
+      </div>
+      <div class="player-body">
+        <video id="player-video" controls preload="metadata"></video>
+      </div>
+      <div class="player-footer">
+        <span id="player-footer-left">Lecture locale privée</span>
+        <small>SteevzFlix • Fait maison</small>
+      </div>
+    </div>
+  </div>
+
+  <div id="episodes-panel" class="episodes-panel">
+    <div class="episodes-header">
+      <h3>Épisodes Stranger Things</h3>
+      <button id="episodes-close">✕</button>
+    </div>
+    <select id="season-select" class="season-select"></select>
+    <div id="episodes-list"></div>
+  </div>
+
+  <div class="hover-player" id="hover-player">
+    <video id="hover-video" muted preload="metadata"></video>
+    <div class="hover-player-info">
+      <div class="hover-player-title" id="hover-title"></div>
+      <div class="hover-player-meta" id="hover-meta"></div>
+    </div>
+  </div>
+
+  <div class="details-backdrop" id="details-backdrop">
+    <div class="details-modal">
+      <div class="details-header">
+        <h3 id="details-header-title">Détails</h3>
+        <button class="details-close" id="details-close">✕</button>
+      </div>
+      <div class="details-body">
+        <div class="details-poster">
+          <img id="details-poster" src="" alt="Poster" />
+        </div>
+        <div class="details-info">
+          <div class="details-title" id="details-title"></div>
+          <div class="details-meta" id="details-meta"></div>
+          <div class="details-desc" id="details-desc"></div>
+          <div class="details-tags" id="details-tags"></div>
+        </div>
+      </div>
+      <div class="details-actions">
+        <button class="btn-small btn-small-primary" id="details-play">
+          ▶ Lire
+        </button>
+        <button class="btn-small btn-small-ghost">
+          + Ajouter à la liste
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const catalog = {
+      movies: [
+        {
+          id: "anaconda",
+          type: "film",
+          title: "Ipdro - Anaconda",
+          year: 2025,
+          duration: "1h 42min",
+          quality: "HD",
+          match: "98%",
+          category: "Thriller",
+          tags: ["Thriller", "Action"],
+          description:
+            "Une expérience SteevzFlix ultra privée, pour toi et ta sœur seulement. Tes films, ton style, ton univers.",
+          file: "films/ipdro-anaconda.mp4",
+          poster:
+            "https://images.store.sky.com/api/img/asset/en/66D8BB8A-E4E8-4422-9242-603110084545_AC25AAEE-AC46-46B4-9210-C9C4371706E2_2025-12-18-T15-43-34.jpg?s=260x371",
+          backdrop:
+            "https://images.pexels.com/photos/799137/pexels-photo-799137.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          lang: "VF"
+        },
+        {
+          id: "zootopia",
+          type: "film",
+          title: "Zootopia",
+          year: 2016,
+          duration: "1h 48min",
+          quality: "HD",
+          match: "91%",
+          category: "Animation",
+          tags: ["Animation", "Famille"],
+          description:
+            "Une ville d’animaux, un duo improbable, et une enquête qui part en vrille.",
+          file: "films/zootopia.mp4",
+          poster:
+            "https://screenscore.digitalmama.id/wp-content/uploads/2023/12/Kartun-Disney-Zootopia-Judy-dan-Nick-Poster-Lukisan-Kartu-Putih-dan-Cetakan-Gambar-Seni-Dinding-Dekorasi.webp",
+          backdrop:
+            "https://images.pexels.com/photos/799462/pexels-photo-799462.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          lang: "VF"
+        },
+        {
+          id: "kong2005",
+          type: "film",
+          title: "King Kong",
+          year: 2005,
+          duration: "3h 07min",
+          quality: "HD",
+          match: "96%",
+          category: "Action",
+          tags: ["Action", "Aventure"],
+          description:
+            "Un réalisateur ambitieux, une actrice, une île mystérieuse et un roi qu’on n’oublie jamais.",
+          file: "films/kong2005.mp4",
+          poster: "https://static.posters.cz/image/750/1005.jpg",
+          backdrop:
+            "https://image.tmdb.org/t/p/original/6t8ES1d12OzWyCGxBeDYLHoaDrT.jpg",
+          lang: "VF"
+        },
+        {
+          id: "zootopia2",
+          type: "film",
+          title: "Zootopia 2",
+          year: 2025,
+          duration: "1h 50min",
+          quality: "HD",
+          match: "94%",
+          category: "Animation",
+          tags: ["Animation", "Famille", "Comédie"],
+          description:
+            "Judy et Nick reprennent du service dans une nouvelle enquête pleine de rebondissements et de rires.",
+          file: "films/zootopia2.mp4",
+          poster:
+            "https://m.media-amazon.com/images/M/MV5BYjg1Mjc3MjQtMTZjNy00YWVlLWFhMWEtMWI3ZTgxYjJmNmRlXkEyXkFqcGc@._V1_.jpg",
+          backdrop:
+            "https://images.pexels.com/photos/799462/pexels-photo-799462.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          lang: "VF"
+        }
+      ],
+      series: [
+        {
+          id: "strangerthings",
+          type: "serie",
+          title: "Stranger Things",
+          category: "Mystère",
+          match: "99%",
+          description:
+            "À Hawkins, des enfants découvrent un monde parallèle terrifiant, des expériences secrètes et une créature venue d’ailleurs.",
+          poster:
+            "https://image.tmdb.org/t/p/w500/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg",
+          backdrop:
+            "https://image.tmdb.org/t/p/original/56v2KjBlU4XaOv9rVYEQypROD7P.jpg",
+          lang: "VF",
+          seasons: [
+            {
+              season: 1,
+              year: 2016,
+              episodes: [
+                {
+                  id: "st-s01e01",
+                  title: "Chapitre 1 : La Disparition de Will Byers",
+                  file: "series/st-s01e01.mp4",
+                  duration: "48min"
+                },
+                {
+                  id: "st-s01e02",
+                  title: "Chapitre 2 : La Folle de Maple Street",
+                  file: "series/st-s01e02.mp4",
+                  duration: "55min"
+                },
+                {
+                  id: "st-s01e03",
+                  title: "Chapitre 3 : Petit papa Noël",
+                  file: "series/st-s01e03.mp4",
+                  duration: "51min"
+                },
+                {
+                  id: "st-s01e04",
+                  title: "Chapitre 4 : Le corps",
+                  file: "series/st-s01e04.mp4",
+                  duration: "50min"
+                },
+                {
+                  id: "st-s01e05",
+                  title: "Chapitre 5 : La puce et l'acrobate",
+                  file: "series/st-s01e05.mp4",
+                  duration: "53min"
+                },
+                {
+                  id: "st-s01e06",
+                  title: "Chapitre 6 : Le monstre",
+                  file: "series/st-s01e06.mp4",
+                  duration: "46min"
+                },
+                {
+                  id: "st-s01e07",
+                  title: "Chapitre 7 : Le bain",
+                  file: "series/st-s01e07.mp4",
+                  duration: "41min"
+                },
+                {
+                  id: "st-s01e08",
+                  title: "Chapitre 8 : L'Upside Down",
+                  file: "series/st-s01e08.mp4",
+                  duration: "52min"
+                }
+              ]
+            },
+            {
+              season: 2,
+              year: 2017,
+              episodes: [
+                {
+                  id: "st-s02e01",
+                  title: "Chapitre 1 : MADMAX",
+                  file: "series/st-s02e01.mp4",
+                  duration: "48min"
+                },
+                {
+                  id: "st-s02e02",
+                  title: "Chapitre 2 : Les garçons perdus",
+                  file: "series/st-s02e02.mp4",
+                  duration: "52min"
+                },
+                {
+                  id: "st-s02e03",
+                  title: "Chapitre 3 : Le pollywog",
+                  file: "series/st-s02e03.mp4",
+                  duration: "45min"
+                },
+                {
+                  id: "st-s02e04",
+                  title: "Chapitre 4 : Will le sage",
+                  file: "series/st-s02e04.mp4",
+                  duration: "51min"
+                },
+                {
+                  id: "st-s02e05",
+                  title: "Chapitre 5 : Dig Dug",
+                  file: "series/st-s02e05.mp4",
+                  duration: "54min"
+                },
+                {
+                  id: "st-s02e06",
+                  title: "Chapitre 6 : L'espion",
+                  file: "series/st-s02e06.mp4",
+                  duration: "50min"
+                },
+                {
+                  id: "st-s02e07",
+                  title: "Chapitre 7 : La sœur perdue",
+                  file: "series/st-s02e07.mp4",
+                  duration: "43min"
+                },
+                {
+                  id: "st-s02e08",
+                  title: "Chapitre 8 : Le cerveau",
+                  file: "series/st-s02e08.mp4",
+                  duration: "47min"
+                },
+                {
+                  id: "st-s02e09",
+                  title: "Chapitre 9 : Le portail",
+                  file: "series/st-s02e09.mp4",
+                  duration: "49min"
+                }
+              ]
+            },
+            {
+              season: 3,
+              year: 2019,
+              episodes: [
+                {
+                  id: "st-s03e01",
+                  title: "Chapitre 1 : Suzie, tu me reçois ?",
+                  file: "series/st-s03e01.mp4",
+                  duration: "51min"
+                },
+                {
+                  id: "st-s03e02",
+                  title: "Chapitre 2 : Les rats de l'enfer",
+                  file: "series/st-s03e02.mp4",
+                  duration: "50min"
+                },
+                {
+                  id: "st-s03e03",
+                  title: "Chapitre 3 : La case sauna",
+                  file: "series/st-s03e03.mp4",
+                  duration: "48min"
+                },
+                {
+                  id: "st-s03e04",
+                  title: "Chapitre 4 : La preuve",
+                  file: "series/st-s03e04.mp4",
+                  duration: "52min"
+                },
+                {
+                  id: "st-s03e05",
+                  title: "Chapitre 5 : L'armée des fléaux",
+                  file: "series/st-s03e05.mp4",
+                  duration: "54min"
+                },
+                {
+                  id: "st-s03e06",
+                  title: "Chapitre 6 : E pluribus unum",
+                  file: "series/st-s03e06.mp4",
+                  duration: "50min"
+                },
+                {
+                  id: "st-s03e07",
+                  title: "Chapitre 7 : La morsure",
+                  file: "series/st-s03e07.mp4",
+                  duration: "53min"
+                },
+                {
+                  id: "st-s03e08",
+                  title: "Chapitre 8 : La bataille de Starcourt",
+                  file: "series/st-s03e08.mp4",
+                  duration: "55min"
+                }
+              ]
+            },
+            {
+              season: 4,
+              year: 2022,
+              episodes: [
+                {
+                  id: "st-s04e01",
+                  title: "Chapitre 1 : Le club Hellfire",
+                  file: "series/st-s04e01.mp4",
+                  duration: "1h 16min"
+                },
+                {
+                  id: "st-s04e02",
+                  title: "Chapitre 2 : La malédiction de Vecna",
+                  file: "series/st-s04e02.mp4",
+                  duration: "1h 15min"
+                },
+                {
+                  id: "st-s04e03",
+                  title: "Chapitre 3 : Le monstre et le super-héros",
+                  file: "series/st-s04e03.mp4",
+                  duration: "1h 03min"
+                },
+                {
+                  id: "st-s04e04",
+                  title: "Chapitre 4 : Cher Billy",
+                  file: "series/st-s04e04.mp4",
+                  duration: "1h 18min"
+                },
+                {
+                  id: "st-s04e05",
+                  title: "Chapitre 5 : Le projet Nina",
+                  file: "series/st-s04e05.mp4",
+                  duration: "1h 13min"
+                },
+                {
+                  id: "st-s04e06",
+                  title: "Chapitre 6 : Le plongeon",
+                  file: "series/st-s04e06.mp4",
+                  duration: "1h 12min"
+                },
+                {
+                  id: "st-s04e07",
+                  title:
+                    "Chapitre 7 : Le massacre au laboratoire Hawkins",
+                  file: "series/st-s04e07.mp4",
+                  duration: "1h 38min"
+                },
+                {
+                  id: "st-s04e08",
+                  title: "Chapitre 8 : Papa",
+                  file: "series/st-s04e08.mp4",
+                  duration: "1h 25min"
+                },
+                {
+                  id: "st-s04e09",
+                  title: "Chapitre 9 : Le monde à l'envers",
+                  file: "series/st-s04e09.mp4",
+                  duration: "2h 22min"
+                }
+              ]
+            },
+            {
+              season: 5,
+              year: 2025,
+              episodes: [
+                {
+                  id: "st-s05e01",
+                  title: "Chapitre 1 : Le réveil",
+                  file: "series/st-s05e01.mp4",
+                  duration: "1h 10min"
+                },
+                {
+                  id: "st-s05e02",
+                  title: "Chapitre 2 : Le pont",
+                  file: "series/st-s05e02.mp4",
+                  duration: "1h 12min"
+                },
+                {
+                  id: "st-s05e03",
+                  title: "Chapitre 3 : S'échapper de Camazotz",
+                  file: "series/st-s05e03.mp4",
+                  duration: "1h 14min"
+                },
+                {
+                  id: "st-s05e04",
+                  title: "Chapitre 4 : Le sacrifice",
+                  file: "series/st-s05e04.mp4",
+                  duration: "1h 16min"
+                },
+                {
+                  id: "st-s05e05",
+                  title: "Chapitre 5 : Le plan de Vecna",
+                  file: "series/st-s05e05.mp4",
+                  duration: "1h 18min"
+                },
+                {
+                  id: "st-s05e06",
+                  title: "Chapitre 6 : Le monde à l'endroit",
+                  file: "series/st-s05e06.mp4",
+                  duration: "1h 20min"
+                },
+                {
+                  id: "st-s05e07",
+                  title: "Chapitre 7 : Le dernier portail",
+                  file: "series/st-s05e07.mp4",
+                  duration: "1h 22min"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const heroBg = document.getElementById("hero-bg");
+    const heroTagline = document.getElementById("hero-tagline");
+    const heroTitle = document.getElementById("hero-title");
+    const heroYear = document.getElementById("hero-year");
+    const heroQuality = document.getElementById("hero-quality");
+    const heroMatch = document.getElementById("hero-match");
+    const heroDuration = document.getElementById("hero-duration");
+    const heroDesc = document.getElementById("hero-desc");
+    const heroPoster = document.getElementById("hero-poster");
+    const heroLang = document.getElementById("hero-lang");
+    const heroPlay = document.getElementById("hero-play");
+    const heroDetailsBtn = document.getElementById("hero-details");
+
+    const grid = document.getElementById("catalog-grid");
+    const rowReco = document.getElementById("row-reco");
+
+    const playerBackdrop = document.getElementById("player-backdrop");
+    const playerClose = document.getElementById("player-close");
+    const playerVideo = document.getElementById("player-video");
+    const playerTitle = document.getElementById("player-title");
+    const playerFooterLeft = document.getElementById("player-footer-left");
+
+    const episodesBtn = document.getElementById("episodes-btn");
+    const episodesPanel = document.getElementById("episodes-panel");
+    const episodesClose = document.getElementById("episodes-close");
+    const episodesList = document.getElementById("episodes-list");
+    const seasonSelect = document.getElementById("season-select");
+
+    const hoverPlayer = document.getElementById("hover-player");
+    const hoverVideo = document.getElementById("hover-video");
+    const hoverTitle = document.getElementById("hover-title");
+    const hoverMeta = document.getElementById("hover-meta");
+
+    const detailsBackdrop = document.getElementById("details-backdrop");
+    const detailsClose = document.getElementById("details-close");
+    const detailsHeaderTitle = document.getElementById("details-header-title");
+    const detailsPoster = document.getElementById("details-poster");
+    const detailsTitle = document.getElementById("details-title");
+    const detailsMeta = document.getElementById("details-meta");
+    const detailsDesc = document.getElementById("details-desc");
+    const detailsTags = document.getElementById("details-tags");
+    const detailsPlay = document.getElementById("details-play");
+
+    const searchInput = document.getElementById("search");
+    const themeToggle = document.getElementById("theme-toggle");
+    const profilePills = document.querySelectorAll(".profile-pill");
+
+    let currentHeroItem = null;
+    let hoverTimeout = null;
+    let currentProfile = "Steven";
+    let currentPlaying = null;
+
+    function setHeroFromItem(item) {
+      currentHeroItem = item;
+      heroTitle.textContent = item.title;
+      heroYear.textContent = item.year || "";
+      heroDuration.textContent = item.duration || "";
+      heroQuality.textContent = item.quality || (item.type === "serie" ? "HD" : "");
+      heroMatch.textContent = item.match || "";
+      heroDesc.textContent = item.description || "";
+      heroLang.textContent = item.lang || "VF";
+      heroPoster.src = item.poster;
+      heroBg.style.backgroundImage = `url("${item.backdrop || item.poster}")`;
+      heroTagline.textContent =
+        item.type === "film" ? `Film recommandé pour ${currentProfile}` : `Série recommandée pour ${currentProfile}`;
+    }
+
+    function openPlayer(file, title, meta = {}) {
+      currentPlaying = meta;
+      playerTitle.textContent = title;
+      playerVideo.src = file;
+      playerBackdrop.classList.add("active");
+      playerFooterLeft.textContent = meta.type === "episode"
+        ? `Lecture épisode • ${meta.seriesTitle} S${meta.season}E${meta.episode}`
+        : "Lecture locale privée";
+
+      const key = "progress_" + file;
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        const t = parseFloat(saved);
+        if (!isNaN(t) && t > 5) {
+          playerVideo.currentTime = t;
+        }
+      }
+
+      playerVideo.play().catch(() => {});
+    }
+
+    function closePlayer() {
+      playerBackdrop.classList.remove("active");
+      if (playerVideo) {
+        playerVideo.pause();
+        playerVideo.src = "";
+      }
+      currentPlaying = null;
+    }
+
+    function populateSeasonSelect() {
+      const st = catalog.series.find((s) => s.id === "strangerthings");
+      if (!st) return;
+      seasonSelect.innerHTML = "";
+      st.seasons.forEach((s, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `Saison ${s.season} (${s.year || ""})`;
+        seasonSelect.appendChild(opt);
+      });
+    }
+
+    function populateEpisodes(seasonIndex = 0) {
+      episodesList.innerHTML = "";
+      const st = catalog.series.find((s) => s.id === "strangerthings");
+      if (!st) return;
+      const season = st.seasons[seasonIndex];
+      if (!season) return;
+
+      season.episodes.forEach((ep, index) => {
+        const div = document.createElement("div");
+        div.className = "episode-item";
+        div.innerHTML = `
+          <div class="episode-title">${index + 1}. ${ep.title}</div>
+          <div class="episode-meta">${ep.duration}</div>
+        `;
+        div.addEventListener("click", () => {
+          const meta = {
+            type: "episode",
+            seriesId: st.id,
+            seriesTitle: st.title,
+            seasonIndex,
+            episodeIndex: index,
+            season: season.season,
+            episode: index + 1,
+            file: ep.file
+          };
+          openPlayer(ep.file, `${st.title} • S${season.season}E${index + 1}`, meta);
+        });
+        episodesList.appendChild(div);
+      });
+    }
+
+    function renderCard(item) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.id = item.id;
+      card.dataset.kind = item.type || item.kind;
+
+      card.innerHTML = `
+        <div class="card-thumb">
+          <img src="${item.poster}" alt="${item.title}" />
+          <div class="card-overlay"></div>
+          <div class="card-play">
+            <div class="play-circle">▶</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${item.title}</div>
+          <div class="card-meta">
+            <span>${item.year || ""}</span>
+            <span class="badge ${item.type === "serie" ? "accent" : ""}">
+              ${item.type === "serie" ? "Série" : "Film"}
+            </span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        if (item.type === "film") {
+          const meta = { type: "movie", file: item.file, title: item.title };
+          openPlayer(item.file, item.title, meta);
+        } else {
+          const st = catalog.series.find((s) => s.id === item.id);
+          if (!st) return;
+          const s1 = st.seasons[0];
+          const ep1 = s1.episodes[0];
+          const meta = {
+            type: "episode",
+            seriesId: st.id,
+            seriesTitle: st.title,
+            seasonIndex: 0,
+            episodeIndex: 0,
+            season: s1.season,
+            episode: 1,
+            file: ep1.file
+          };
+          openPlayer(ep1.file, `${st.title} • S${s1.season}E1`, meta);
+        }
+        setHeroFromItem(item);
+      });
+
+      card.addEventListener("mouseenter", () => {
+        if (hoverTimeout) clearTimeout(hoverTimeout);
+        hoverTimeout = setTimeout(() => {
+          const rect = card.getBoundingClientRect();
+          const top = window.scrollY + rect.top - 10;
+          const left = window.scrollX + rect.right + 10;
+
+          hoverPlayer.style.top = `${top}px`;
+          hoverPlayer.style.left = `${left}px`;
+
+          hoverTitle.textContent = item.title;
+          hoverMeta.textContent = `${item.year || ""} • ${
+            item.duration || ""
+          }`;
+
+          let file = item.file;
+          if (item.type === "serie") {
+            const st = catalog.series.find((s) => s.id === item.id);
+            if (st) file = st.seasons[0].episodes[0].file;
+          }
+
+          hoverVideo.src = file || "";
+          hoverPlayer.classList.add("active");
+          hoverVideo.play().catch(() => {});
+        }, 200);
+      });
+
+      card.addEventListener("mouseleave", () => {
+        if (hoverTimeout) clearTimeout(hoverTimeout);
+        hoverPlayer.classList.remove("active");
+        hoverVideo.pause();
+        hoverVideo.src = "";
+      });
+
+      card.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openDetails(item);
+      });
+
+      return card;
+    }
+
+    function renderGrid(filter = "") {
+      grid.innerHTML = "";
+      const allItems = [
+        ...catalog.movies,
+        ...catalog.series
+      ];
+
+      const q = filter.trim().toLowerCase();
+      allItems
+        .filter((item) =>
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q)
+        )
+        .forEach((item) => {
+          const card = renderCard(item);
+          grid.appendChild(card);
+        });
+    }
+
+    function renderRowReco() {
+      rowReco.innerHTML = "";
+      const items = [
+        catalog.series[0],
+        ...catalog.movies
+      ];
+      items.forEach((item) => {
+        const card = renderCard(item);
+        rowReco.appendChild(card);
+      });
+    }
+
+    function openDetails(item) {
+      detailsHeaderTitle.textContent = item.type === "film" ? "Film" : "Série";
+      detailsPoster.src = item.poster;
+      detailsTitle.textContent = item.title;
+      detailsMeta.textContent = `${item.year || ""} • ${
+        item.type === "film" ? "Film" : "Série"
+      } • ${item.category || ""}`;
+      detailsDesc.textContent = item.description || "";
+      detailsTags.textContent = (item.tags || []).join(" • ");
+      detailsBackdrop.classList.add("active");
+
+      detailsPlay.onclick = () => {
+        if (item.type === "film") {
+          const meta = { type: "movie", file: item.file, title: item.title };
+          openPlayer(item.file, item.title, meta);
+        } else {
+          const st = catalog.series.find((s) => s.id === item.id);
+          if (!st) return;
+          const s1 = st.seasons[0];
+          const ep1 = s1.episodes[0];
+          const meta = {
+            type: "episode",
+            seriesId: st.id,
+            seriesTitle: st.title,
+            seasonIndex: 0,
+            episodeIndex: 0,
+            season: s1.season,
+            episode: 1,
+            file: ep1.file
+          };
+          openPlayer(ep1.file, `${st.title} • S${s1.season}E1`, meta);
+        }
+        detailsBackdrop.classList.remove("active");
+      };
+    }
+
+    heroPlay.addEventListener("click", () => {
+      if (!currentHeroItem) return;
+      if (currentHeroItem.type === "film") {
+        const meta = {
+          type: "movie",
+          file: currentHeroItem.file,
+          title: currentHeroItem.title
+        };
+        openPlayer(currentHeroItem.file, currentHeroItem.title, meta);
+      } else {
+        const st = catalog.series.find((s) => s.id === currentHeroItem.id);
+        if (!st) return;
+        const s1 = st.seasons[0];
+        const ep1 = s1.episodes[0];
+        const meta = {
+          type: "episode",
+          seriesId: st.id,
+          seriesTitle: st.title,
+          seasonIndex: 0,
+          episodeIndex: 0,
+          season: s1.season,
+          episode: 1,
+          file: ep1.file
+        };
+        openPlayer(ep1.file, `${st.title} • S${s1.season}E1`, meta);
+      }
+    });
+
+    heroDetailsBtn.addEventListener("click", () => {
+      if (!currentHeroItem) return;
+      openDetails(currentHeroItem);
+    });
+
+    playerClose.addEventListener("click", closePlayer);
+    playerBackdrop.addEventListener("click", (e) => {
+      if (e.target === playerBackdrop) closePlayer();
+    });
+
+    episodesBtn.addEventListener("click", () => {
+      populateSeasonSelect();
+      populateEpisodes(0);
+      episodesPanel.classList.add("active");
+    });
+
+    episodesClose.addEventListener("click", () => {
+      episodesPanel.classList.remove("active");
+    });
+
+    seasonSelect.addEventListener("change", () => {
+      const idx = parseInt(seasonSelect.value, 10) || 0;
+      populateEpisodes(idx);
+    });
+
+    detailsClose.addEventListener("click", () => {
+      detailsBackdrop.classList.remove("active");
+    });
+
+    detailsBackdrop.addEventListener("click", (e) => {
+      if (e.target === detailsBackdrop) {
+        detailsBackdrop.classList.remove("active");
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      renderGrid(searchInput.value);
+    });
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+
+    profilePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        profilePills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentProfile = pill.dataset.profile || "Profil";
+        if (currentHeroItem) setHeroFromItem(currentHeroItem);
+      });
+    });
+
+    if (playerVideo) {
+      playerVideo.addEventListener("timeupdate", () => {
+        if (!currentPlaying || !currentPlaying.file) return;
+        const key = "progress_" + currentPlaying.file;
+        localStorage.setItem(key, playerVideo.currentTime.toString());
+      });
+
+      playerVideo.addEventListener("ended", () => {
+        if (!currentPlaying || currentPlaying.type !== "episode") return;
+        const st = catalog.series.find(
+          (s) => s.id === currentPlaying.seriesId
+        );
+        if (!st) return;
+        const season = st.seasons[currentPlaying.seasonIndex];
+        if (!season) return;
+        const nextIndex = currentPlaying.episodeIndex + 1;
+        if (nextIndex < season.episodes.length) {
+          const nextEp = season.episodes[nextIndex];
+          const meta = {
+            ...currentPlaying,
+            episodeIndex: nextIndex,
+            episode: nextIndex + 1,
+            file: nextEp.file
+          };
+          openPlayer(
+            nextEp.file,
+            `${st.title} • S${season.season}E${nextIndex + 1}`,
+            meta
+          );
+        }
+      });
+    }
+
+    const defaultHero = catalog.series.find((s) => s.id === "strangerthings");
+    if (defaultHero) setHeroFromItem(defaultHero);
+
+    renderGrid();
+    renderRowReco();
+  </script>
+</body>
+</html>
